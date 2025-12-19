@@ -1,0 +1,49 @@
+# Models (too large for git)
+models/*.zip
+models/*/*.onnx
+models/*/*.mvn
+models/*/*.yaml
+models/*/*.json
+models/*/*.txt
+models/*/*.py
+models/*/*.bat
+models/*/README.md
+models/*/jieba.*
+
+# Compiled executables
+*.exe
+*.dll
+*.pyd
+*.pyc
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Internal dependencies
+internal/
+*.zip
+
+# Audio recordings
+202*/
+assets/*.mp3
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+*.md~
+
+# Temp files
+*.tmp
+*.temp
