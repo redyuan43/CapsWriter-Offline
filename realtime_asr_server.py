@@ -42,6 +42,8 @@ PARTIAL_INTERVAL_SEC = float(os.getenv("ASR_REALTIME_PARTIAL_INTERVAL_SEC", "1.5
 MIN_PARTIAL_AUDIO_SEC = float(os.getenv("ASR_REALTIME_MIN_PARTIAL_AUDIO_SEC", "3.0"))
 ROLLING_WINDOW_SEC = float(os.getenv("ASR_REALTIME_ROLLING_WINDOW_SEC", "18"))
 MAX_SEGMENT_SEC = float(os.getenv("ASR_REALTIME_MAX_SEGMENT_SEC", "20"))
+FINAL_FULL_TRANSCRIBE_MAX_SEC = float(os.getenv("ASR_REALTIME_FINAL_FULL_TRANSCRIBE_MAX_SEC", "25"))
+FINISH_PARTIAL_WAIT_SEC = float(os.getenv("ASR_REALTIME_FINISH_PARTIAL_WAIT_SEC", "1.0"))
 STABLE_CONFIRMATIONS = int(os.getenv("ASR_REALTIME_STABLE_CONFIRMATIONS", "2"))
 SEND_LOADING_EVENT = os.getenv("ASR_REALTIME_SEND_LOADING", "0") == "1"
 AUTO_FINAL_ON_SILENCE = os.getenv("ASR_REALTIME_AUTO_FINAL_ON_SILENCE", "0") == "1"
@@ -53,6 +55,25 @@ def common_prefix(left: str, right: str) -> str:
     while index < limit and left[index] == right[index]:
         index += 1
     return left[:index].rstrip()
+
+
+def merge_by_overlap(prefix_text: str, suffix_text: str) -> str:
+    prefix_text = normalize_asr_text(prefix_text or "")
+    suffix_text = normalize_asr_text(suffix_text or "")
+    if not prefix_text:
+        return suffix_text
+    if not suffix_text:
+        return prefix_text
+    if suffix_text in prefix_text:
+        return prefix_text
+    if prefix_text in suffix_text:
+        return suffix_text
+
+    limit = min(len(prefix_text), len(suffix_text))
+    for size in range(limit, 0, -1):
+        if prefix_text[-size:] == suffix_text[:size]:
+            return prefix_text + suffix_text[size:]
+    return prefix_text + suffix_text
 
 
 class RealtimeVAD:
@@ -173,6 +194,9 @@ class QwenRealtimeASR:
                 "stable_prefix": "",
                 "stable_hits": 0,
                 "latest_text": "",
+                "merged_text": "",
+                "partial_task": None,
+                "partial_task_started_samples": 0,
             }
 
         context = config.context if config.hotword.strip() else ""
@@ -184,6 +208,78 @@ class QwenRealtimeASR:
             chunk_size_sec=float(os.getenv("QWEN_ASR_STREAM_CHUNK_SIZE_SEC", "1.5")),
         )
 
+    async def transcribe_audio(self, audio: np.ndarray, language: Optional[str], context: str) -> str:
+        async with self.lock:
+            result = await asyncio.to_thread(
+                self.model.transcribe,
+                audio=(audio, DEFAULT_SAMPLE_RATE),
+                context=context,
+                language=language,
+            )
+        text = str(getattr(result[0], "text", "") or "") if result else ""
+        return normalize_asr_text(text)
+
+    def consume_partial_task(self, state: Any) -> str:
+        task = state.get("partial_task")
+        if task is None or not task.done():
+            return ""
+
+        state["partial_task"] = None
+        try:
+            window_text = task.result()
+        except Exception as exc:
+            console.print(f"[yellow]Realtime ASR partial 识别失败，跳过本次 partial: {exc}")
+            return ""
+
+        if not window_text:
+            return ""
+
+        previous_text = state.get("previous_text") or ""
+        prefix = common_prefix(previous_text, window_text) if previous_text else ""
+        if prefix and prefix == state.get("stable_prefix", ""):
+            state["stable_hits"] = int(state.get("stable_hits", 0)) + 1
+        else:
+            state["stable_prefix"] = prefix
+            state["stable_hits"] = 1 if prefix else 0
+
+        if (
+            int(state.get("stable_hits", 0)) >= STABLE_CONFIRMATIONS
+            and len(state.get("stable_prefix", "")) > len(previous_text) // 2
+            and int(state.get("total_samples", 0)) > int(MAX_SEGMENT_SEC * DEFAULT_SAMPLE_RATE)
+        ):
+            segment_text = state.get("stable_prefix", "") or window_text
+        else:
+            segment_text = window_text
+
+        state["previous_text"] = window_text
+        state["merged_text"] = merge_by_overlap(state.get("merged_text", ""), segment_text)
+        state["latest_text"] = state["merged_text"]
+        return str(state.get("latest_text") or window_text)
+
+    def maybe_start_partial_task(self, state: Any) -> None:
+        if state.get("partial_task") is not None:
+            return
+
+        audio_parts = state.get("audio") or []
+        if not audio_parts:
+            return
+
+        min_samples = int(MIN_PARTIAL_AUDIO_SEC * DEFAULT_SAMPLE_RATE)
+        interval_samples = int(PARTIAL_INTERVAL_SEC * DEFAULT_SAMPLE_RATE)
+        total_samples = int(state.get("total_samples", 0))
+        last_partial_samples = int(state.get("last_partial_samples", 0))
+        if total_samples < min_samples or total_samples - last_partial_samples < interval_samples:
+            return
+
+        state["last_partial_samples"] = total_samples
+        window_samples = max(min_samples, int(ROLLING_WINDOW_SEC * DEFAULT_SAMPLE_RATE))
+        audio = np.concatenate(audio_parts).astype(np.float32, copy=False)
+        window_audio = audio[-window_samples:] if audio.size > window_samples else audio
+        language = state.get("language")
+        context = state.get("context") or ""
+        state["partial_task_started_samples"] = total_samples
+        state["partial_task"] = asyncio.create_task(self.transcribe_audio(window_audio, language, context))
+
     async def streaming_transcribe(self, samples: np.ndarray, state: Any) -> str:
         if self.runtime == "transformers":
             state["audio"].append(samples.copy())
@@ -194,56 +290,12 @@ class QwenRealtimeASR:
             if has_speech:
                 state["last_speech_samples"] = state["total_samples"]
 
-            min_samples = int(MIN_PARTIAL_AUDIO_SEC * DEFAULT_SAMPLE_RATE)
-            interval_samples = int(PARTIAL_INTERVAL_SEC * DEFAULT_SAMPLE_RATE)
-            if state["total_samples"] < min_samples:
-                return ""
-            if state["total_samples"] - int(state.get("last_partial_samples", 0)) < interval_samples:
-                return ""
             if not has_speech and not AUTO_FINAL_ON_SILENCE:
-                return ""
+                return self.consume_partial_task(state)
 
-            state["last_partial_samples"] = state["total_samples"]
-            audio_parts = state.get("audio") or []
-            if not audio_parts:
-                return ""
-
-            window_samples = max(min_samples, int(ROLLING_WINDOW_SEC * DEFAULT_SAMPLE_RATE))
-            audio = np.concatenate(audio_parts).astype(np.float32, copy=False)
-            window_audio = audio[-window_samples:] if audio.size > window_samples else audio
-            language = state.get("language")
-            context = state.get("context") or ""
-            async with self.lock:
-                result = await asyncio.to_thread(
-                    self.model.transcribe,
-                    audio=(window_audio, DEFAULT_SAMPLE_RATE),
-                    context=context,
-                    language=language,
-                )
-            window_text = str(getattr(result[0], "text", "") or "") if result else ""
-            window_text = normalize_asr_text(window_text)
-            if not window_text:
-                return ""
-
-            previous_text = state.get("previous_text") or ""
-            prefix = common_prefix(previous_text, window_text) if previous_text else ""
-            if prefix and prefix == state.get("stable_prefix", ""):
-                state["stable_hits"] = int(state.get("stable_hits", 0)) + 1
-            else:
-                state["stable_prefix"] = prefix
-                state["stable_hits"] = 1 if prefix else 0
-
-            if (
-                int(state.get("stable_hits", 0)) >= STABLE_CONFIRMATIONS
-                and len(state.get("stable_prefix", "")) > len(previous_text) // 2
-                and audio.size > int(MAX_SEGMENT_SEC * DEFAULT_SAMPLE_RATE)
-            ):
-                state["latest_text"] = state.get("stable_prefix", "") or window_text
-            else:
-                state["latest_text"] = window_text
-
-            state["previous_text"] = window_text
-            return str(state.get("latest_text") or window_text)
+            text = self.consume_partial_task(state)
+            self.maybe_start_partial_task(state)
+            return text
 
         async with self.lock:
             await asyncio.to_thread(self.model.streaming_transcribe, samples, state)
@@ -255,6 +307,20 @@ class QwenRealtimeASR:
             if not audio_parts:
                 return ""
             audio = np.concatenate(audio_parts).astype(np.float32, copy=False)
+            duration_sec = float(audio.size) / float(DEFAULT_SAMPLE_RATE)
+            task = state.get("partial_task")
+            if task is not None and not task.done() and FINISH_PARTIAL_WAIT_SEC > 0:
+                try:
+                    await asyncio.wait_for(asyncio.shield(task), timeout=FINISH_PARTIAL_WAIT_SEC)
+                    self.consume_partial_task(state)
+                except asyncio.TimeoutError:
+                    pass
+            latest_text = str(state.get("latest_text") or state.get("merged_text") or "").strip()
+            if latest_text and duration_sec > FINAL_FULL_TRANSCRIBE_MAX_SEC:
+                console.print(
+                    f"[yellow]Realtime ASR final 使用滚动累计文本，避免 {duration_sec:.1f}s 长音频全量重识别超时"
+                )
+                return latest_text
             language = state.get("language")
             context = state.get("context") or ""
             async with self.lock:
