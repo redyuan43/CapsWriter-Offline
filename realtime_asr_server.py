@@ -254,7 +254,7 @@ class QwenRealtimeASR:
         state["previous_text"] = window_text
         state["merged_text"] = merge_by_overlap(state.get("merged_text", ""), segment_text)
         state["latest_text"] = state["merged_text"]
-        return str(state.get("latest_text") or window_text)
+        return window_text
 
     def maybe_start_partial_task(self, state: Any) -> None:
         if state.get("partial_task") is not None:
