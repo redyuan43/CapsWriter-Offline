@@ -1,0 +1,43 @@
+# CapsWriter Offline - Qwen3-ASR 版本依赖
+
+# 核心依赖
+websockets>=14.0
+numpy<2
+rich
+typer
+colorama
+
+# HTTP API 服务
+flask>=2.0.0
+flask-cors>=3.0.0
+werkzeug>=2.0.0
+
+# 音频处理
+sounddevice
+scipy
+
+# 中文处理
+pypinyin
+jieba
+opencc-python-reimplemented
+
+# 剪贴板
+pyclip
+
+# 字幕处理
+srt
+
+# 键盘监听
+keyboard
+
+# Qwen3-ASR 依赖
+qwen-asr
+qwen-tts
+modelscope
+torch>=2.0.0
+transformers==4.57.6
+accelerate
+
+# 可选：CUDA 支持 (根据你的 CUDA 版本选择)
+# pip install torch --index-url https://download.pytorch.org/whl/cu118
+# pip install torch --index-url https://download.pytorch.org/whl/cu121

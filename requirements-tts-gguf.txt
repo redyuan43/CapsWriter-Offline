@@ -1,0 +1,16 @@
+# Qwen3 GGUF TTS CLI (llama.cpp + neucodec) experimental dependencies
+# This is intentionally separate from requirements-tts.txt (qwen-tts/HF path).
+#
+# Recommended install flow (CPU codec path):
+#   1) pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1 torchaudio==2.5.1
+#   2) pip install -r requirements-tts-gguf.txt
+#
+# Note:
+# - `neucodec` depends on `torchtune`, which requires `torchao`
+# - newer torchao versions may be incompatible with torch 2.5.x (e.g. missing torch.int1)
+
+numpy
+huggingface_hub
+neucodec==0.0.5
+torchao==0.12.0
+vector-quantize-pytorch==1.17.8

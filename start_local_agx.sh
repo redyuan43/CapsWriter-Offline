@@ -1,0 +1,2 @@
+AGX_ASR_URL="http://192.168.100.117:8001" AGX_TTS_URL="http://192.168.100.117:8002"  ./start.sh
+

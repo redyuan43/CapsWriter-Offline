@@ -1,0 +1,358 @@
+# 在此文件放置英文热词
+# Put English hot words here, one per line. Line starts with # will be ignored. 
+
+
+# AI专区
+AI
+AI Agent
+Agent
+Ivan
+Anthropic
+Augment
+Aider
+AutoGen
+Bedrock
+Bolt
+CapsWriter
+ChatGPT
+Cline
+Claude
+Claude Code
+Codex
+ComfyUI
+Copilot
+Continue
+Cursor
+DeepResearch
+DeepSeek
+DeepSeek R1
+DeepSeek V3
+Devin
+Doubao
+ElevenLabs
+Gemini
+Gemini 2.5
+Gemini 2.5 Pro
+Gemini 2.5 Flash
+Gemma
+GitHub Copilot
+Google AI Studio
+Grok
+GPT
+GPT-4o
+GPT-5
+GPT-5.1
+GPT-5.4
+Hunyuan
+Kimi
+LangChain
+LangGraph
+LangSmith
+Le Chat
+Llama
+Llama 3
+Llama 4
+LM Studio
+LMStudio
+Lovable
+Manus
+MCP
+Midjourney
+MiniMax
+Mistral
+Mistral AI
+Model Context Protocol
+Moonshot
+n8n
+NotebookLM
+OpenAI
+OpenRouter
+Ollama
+Perplexity
+Pika
+Qwen
+Qwen3
+Replit
+Roo Code
+Runway
+Sora
+Stable Diffusion
+Suno
+vLLM
+Vertex AI
+Vercel AI SDK
+Windsurf
+xAI
+Zhipu
+Z.AI
+
+
+# 杂项
+IP
+IO
+PC
+KB
+MB
+GB
+TB
+PB
+
+
+PDF
+DPI
+
+Apple
+Apple Watch
+Apple Vision
+iPhone
+iPad
+iMac
+MacBook
+Pro
+iCloud
+Siri
+Hey Siri
+
+Samsung
+
+Android
+Ubuntu
+Google
+
+Micro-USB
+Mini-USB
+Type-C
+USB
+HDMI
+SD
+Readme
+3M
+
+
+SpaceX
+StarShip
+Falcon
+Raptor
+Merlin
+
+Transformer
+Paraformer
+
+China
+Chinese
+England
+English
+America
+American
+Germany
+German
+Russia
+Russian
+Australia
+Australian
+French
+Japan
+Japanese
+Korea
+Korean
+
+# 数字开头
+7-Zip
+
+# A开头
+Adobe
+After Effects
+AI
+Airbnb
+Amazon
+AMD
+Apple
+Audition
+AutoCAD
+App
+
+
+# B开头
+Bandizip
+BIOS
+Blender
+
+# C开头
+CAD
+CameraRAW
+CD
+CD-ROM
+CEO
+CFO
+CIA
+Cisco
+Clash
+CMD
+CPU
+Creative Cloud
+Cubase
+ChatGPT
+CapsWriter
+
+# D开头
+Dell
+Dolby
+Dropbox
+Directory OPUS
+
+# E开头
+Edge
+EPA
+Epic
+EU
+Evernote
+Excel
+EXIF
+
+# F开头
+Facebook
+FBI
+FCC
+FDA
+Figma
+Final Cut Pro
+Firefox
+FTP
+
+# G开头
+GDP
+GitHub
+Google
+Google Docs
+Google Drive
+Google Sheets
+Google Slides
+GPT
+GUI
+GPU
+
+# H开头
+HD
+
+# I开头
+IBM
+Illustrator
+IMF
+InDesign
+Instagram
+Intel
+iPhone
+
+
+# J开头
+Java
+JavaScript
+
+# K开头
+Kotlin
+KPI
+
+# L开头
+Lightroom
+LinkedIn
+Linux
+Logic Pro
+Lua
+
+# M开头
+Maya
+Microsoft
+Markdown
+
+# N开头
+NASA
+Netflix
+Notepad
+Notion
+NSA
+NVIDIA
+
+# O开头
+OBS
+OCR
+OneNote
+OpenAI
+Oracle
+Outlook
+
+# P开头
+Photoshop
+PHP
+Pinterest
+PowerPoint
+PowerShell
+PPT
+Premiere Pro
+Pro Tools
+Python
+
+# Q开头
+QQ
+
+# R开头
+RAM
+RAW
+Reddit
+RGB
+Ruby
+Rust
+
+# S开头
+Sketch
+Skype
+Slack
+Snapchat
+SolidWorks
+SSD
+Steam
+
+# T开头
+Teams
+Telegram
+Tencent
+TikTok
+Trello
+TV
+Twitter
+TypeScript
+
+# U开头
+Uber
+UEFI
+UI
+UNESCO
+UNICEF
+USB
+
+# V开头
+VIP
+VPN
+VR
+VRChat
+
+# W开头
+WeChat
+WhatsApp
+WHO
+WiFi
+Windows
+WinRAR
+Wix
+Word
+WordPress
+WTO
+
+# X开头
+Xbox
+XD
+
+# Y开头
+YouTube
+
+# Z开头
+Zoom

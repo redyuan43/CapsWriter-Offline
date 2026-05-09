@@ -1,0 +1,32 @@
+# ASR service dependencies (current contract: amd_asr)
+websockets>=14.0
+webrtcvad
+numpy<2
+rich
+typer
+colorama
+
+flask>=2.0.0
+flask-cors>=3.0.0
+werkzeug>=2.0.0
+
+sounddevice
+scipy
+
+pypinyin
+jieba
+opencc-python-reimplemented
+
+pyclip
+srt
+keyboard
+
+qwen-asr
+# NOTE:
+# - On Linux aarch64/arm64 (especially NVIDIA SBSA), `pip install torch` may resolve to a CPU-only wheel.
+# - If ASR is configured with `qwen_device='cuda'`, install a CUDA-enabled torch build for your platform
+#   manually in `amd_asr` before running `./start_all.sh`, then re-check with:
+#   `./amd_asr/bin/python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.device_count())"`
+torch>=2.0.0
+transformers==4.57.6
+accelerate

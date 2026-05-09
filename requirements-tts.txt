@@ -1,0 +1,22 @@
+# TTS service dependencies (current contract: venv-tts311)
+flask>=2.0.0
+flask-cors>=3.0.0
+werkzeug>=2.0.0
+numpy<2
+# NOTE:
+# - On Linux aarch64/arm64 (especially NVIDIA SBSA), `pip install torch` may resolve to a CPU-only wheel.
+# - If TTS uses `TTS_DEVICE=cuda:*`, install a CUDA-enabled torch build manually in `venv-tts311`
+#   (for DGX Spark currently validated here: `torch==2.10.0+cu130`, `torchaudio==2.10.0+cu130`),
+#   then verify with:
+#   `./venv-tts311/bin/python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.device_count())"`
+torch>=2.0.0
+bitsandbytes
+qwen-tts
+modelscope
+accelerate
+einops
+librosa
+onnxruntime
+soundfile
+sox
+torchaudio

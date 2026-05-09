@@ -1,0 +1,1 @@
+"""legacy CLI stack package."""

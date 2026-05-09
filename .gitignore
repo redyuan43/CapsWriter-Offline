@@ -1,0 +1,61 @@
+# Python runtime and dependencies
+internal/
+__pycache__/
+*.pyc
+venv*/
+
+# Node.js dependencies
+node_modules/
+
+# Large model files
+models/
+assets/
+
+# Local tool/cache directories
+.kilocode/
+.codex/
+.claude/
+
+# User data and recordings (Audio files and yearly folders)
+202*/
+training_data/
+*.mp3
+*.wav
+
+# Executables and binaries
+*.exe
+*.dll
+*.pyd
+*.so
+*.dylib
+*.lib
+
+# Build artifacts
+dist/
+build/
+out/
+*.egg-info/
+
+# Logs
+*.log
+
+# Editor/IDE settings
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local startup scripts
+start.sh
+# Structured runtime outputs
+runtime/
+
+# GUI build output kept outside source files
+gui-client/src/dist/
+gui-client/dist/
